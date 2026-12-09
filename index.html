@@ -2446,6 +2446,7 @@
                 <span class="font-mono text-xs font-extrabold text-slate-900">${escapeHtml(code)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${isActive ? 'Active' : 'Paused'}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(offerTitle)}</span>
+                ${l.createdBySelfService ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Creator Portal</span>` : ''}
               </div>
               <p class="text-xs text-slate-700">
                 Influencer: <strong>${escapeHtml(l.influencerName || l.influencerUserId)}</strong>
@@ -3154,6 +3155,15 @@
           const infMetaPb = resolveInfluencerMetaForTask(userIdStr, offerIdStr, outcome.qData || item);
           let infNote = '';
           if (infMetaPb.influencerUserId && infMetaPb.influencerCommission > 0) {
+            if (taskRef) {
+              try {
+                await taskRef.set({
+                  influencerCode: infMetaPb.influencerCode,
+                  influencerUserId: infMetaPb.influencerUserId,
+                  influencerCommission: infMetaPb.influencerCommission
+                }, { merge: true });
+              } catch (_) {}
+            }
             try {
               const infPaid = await creditInfluencerOnApproval({
                 userId: userIdStr,
