@@ -399,6 +399,41 @@
 
     <!-- ==================== DEDICATED SECTION: VIP INFLUENCER TOTAL EDITOR ==================== -->
     <section id="view-vip" class="hidden space-y-4">
+      <!-- Card A: VIP Offer Editable Pool Amount (Keeps Regular User Offer Amount Untouched) -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">VIP Offer Editable Pool Amount</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">Regular User Offer Untouched</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Set a custom VIP pool amount for an offer when influencers create referral links. Normal user offers keep their original low amount.</p>
+          </div>
+          <span id="vip-pool-configs-count" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">0 configured</span>
+        </div>
+
+        <form onsubmit="saveVipOfferPoolConfig(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Select Offer *</label>
+            <select id="vip-pool-offer-select" onchange="onVipPoolOfferChange()" class="w-full px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">VIP Editable Pool (₹) *</label>
+            <input type="number" id="vip-pool-amount-input" min="0" step="0.01" placeholder="e.g. 60"
+              class="w-full px-3 py-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" id="vip-pool-save-btn" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-600 text-white shadow-2xs transition cursor-pointer">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Save VIP Pool Amount</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="vip-pool-configs-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Card B: VIP Influencer Link Total Amount Editor -->
       <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1081,7 +1116,8 @@
       adminLogs: [],
       offerClicks: [],
       postbackQueue: [],
-      influencerLinks: []
+      influencerLinks: [],
+      vipOfferConfigs: {}
     };
 
     let currentTab = 'tasks';
@@ -1345,6 +1381,15 @@
           .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         render();
       }, (err) => console.warn('Influencer links listener:', err.message));
+
+      db.collection('vipOfferConfigs').onSnapshot((snap) => {
+        const cfgMap = {};
+        snap.docs.forEach((d) => {
+          cfgMap[String(d.id)] = { id: d.id, ...d.data() };
+        });
+        state.vipOfferConfigs = cfgMap;
+        render();
+      }, (err) => console.warn('VIP offer configs listener:', err.message));
     }
 
     // ==================== EMAIL & PASSWORD LOGIN (FIREBASE AUTH) ====================
@@ -1468,6 +1513,7 @@
       renderUserAccounts();
       renderReferrals();
       renderInfluencerLinks();
+      renderVipPoolConfigs();
       renderVipTotalsTab();
       renderPostbackQueue();
       renderWithdrawals();
@@ -2736,6 +2782,126 @@
     }
 
     
+
+    function getVipPoolForOffer(offer) {
+      if (!offer) return 0;
+      const cfg = (state.vipOfferConfigs || {})[String(offer.id)];
+      if (cfg && cfg.vipPoolAmount !== undefined && cfg.vipPoolAmount !== null && Number.isFinite(Number(cfg.vipPoolAmount))) {
+        return roundMoney(cfg.vipPoolAmount);
+      }
+      return roundMoney(offer.reward);
+    }
+
+    function onVipPoolOfferChange() {
+      const sel = document.getElementById('vip-pool-offer-select');
+      const amtInp = document.getElementById('vip-pool-amount-input');
+      if (!sel || !amtInp) return;
+      const offer = (state.offers || []).find((o) => String(o.id) === String(sel.value));
+      if (!offer) {
+        amtInp.value = '';
+        return;
+      }
+      amtInp.value = getVipPoolForOffer(offer);
+    }
+
+    function renderVipPoolConfigs() {
+      const sel = document.getElementById('vip-pool-offer-select');
+      const listEl = document.getElementById('vip-pool-configs-list');
+      const badge = document.getElementById('vip-pool-configs-count');
+      const offers = state.offers || [];
+      const cfgs = state.vipOfferConfigs || {};
+
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = offers.length
+          ? offers.map((o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.name)} (User Offer: ${formatMoney(o.reward)})</option>`).join('')
+          : `<option value="">No offers available</option>`;
+        if (prev && offers.some((o) => String(o.id) === String(prev))) {
+          sel.value = prev;
+        }
+        const amtInp = document.getElementById('vip-pool-amount-input');
+        if (amtInp && document.activeElement !== amtInp && sel.value) {
+          const curOffer = offers.find((o) => String(o.id) === String(sel.value));
+          if (curOffer) amtInp.value = getVipPoolForOffer(curOffer);
+        }
+      }
+
+      const configuredOffers = offers.filter((o) => Object.prototype.hasOwnProperty.call(cfgs, String(o.id)));
+      if (badge) badge.textContent = `${configuredOffers.length} configured`;
+
+      if (!listEl) return;
+      if (!configuredOffers.length) {
+        listEl.innerHTML = `<p class="text-[11px] text-slate-400">No custom VIP pool amounts set yet. Influencers see the default offer amount unless configured here.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = configuredOffers.map((o) => {
+        const cfg = cfgs[String(o.id)];
+        const vipAmt = roundMoney(cfg.vipPoolAmount);
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <strong class="text-slate-900">${escapeHtml(o.name)}</strong>
+              <span class="mx-1.5 text-slate-300">•</span>
+              <span class="text-slate-500">User Offer (Untouched): <strong>${formatMoney(o.reward)}</strong></span>
+              <span class="mx-1.5 text-slate-300">•</span>
+              <span class="text-emerald-700 font-extrabold">VIP Link Pool: ${formatMoney(vipAmt)}</span>
+            </div>
+            <button type="button" onclick="removeVipOfferPoolConfig('${escapeHtml(o.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
+              Reset to Default
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveVipOfferPoolConfig(e) {
+      e.preventDefault();
+      const offerId = document.getElementById('vip-pool-offer-select').value;
+      const vipAmt = roundMoney(document.getElementById('vip-pool-amount-input').value);
+      const btn = document.getElementById('vip-pool-save-btn');
+      if (!offerId) {
+        toast('Please select an offer first.', 'error');
+        return;
+      }
+      if (!Number.isFinite(vipAmt) || vipAmt < 0) {
+        toast('Please enter a valid VIP pool amount.', 'error');
+        return;
+      }
+      const offer = (state.offers || []).find((o) => String(o.id) === String(offerId));
+      if (btn) {
+        btn.disabled = true;
+        btn.querySelector('span').textContent = 'Saving...';
+      }
+      try {
+        await db.collection('vipOfferConfigs').doc(String(offerId)).set({
+          offerId: String(offerId),
+          offerName: offer?.name || String(offerId),
+          vipPoolAmount: vipAmt,
+          updatedAt: FieldValue.serverTimestamp()
+        }, { merge: true });
+        await logAdminAction('SET_VIP_OFFER_POOL', 'vipOfferConfigs', String(offerId), `Set VIP pool for "${offer?.name || offerId}" to ${formatMoney(vipAmt)}`);
+        toast(`Saved VIP pool ${formatMoney(vipAmt)} for ${offer?.name || offerId}`, 'success');
+      } catch (err) {
+        toast(`Failed to save VIP pool: ${err.message}`, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.querySelector('span').textContent = 'Save VIP Pool Amount';
+        }
+      }
+    }
+
+    async function removeVipOfferPoolConfig(offerId) {
+      try {
+        await db.collection('vipOfferConfigs').doc(String(offerId)).delete();
+        await logAdminAction('RESET_VIP_OFFER_POOL', 'vipOfferConfigs', String(offerId), `Reset VIP pool to default for offer ${offerId}`);
+        toast('Reset VIP pool to default offer reward.', 'info');
+      } catch (err) {
+        toast(`Failed to reset VIP pool: ${err.message}`, 'error');
+      }
+    }
+
     function getVipLinkApprovedEarned(link) {
       const code = String(link.code || link.id || '');
       const offerId = String(link.offerId || '');
