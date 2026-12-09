@@ -247,6 +247,11 @@
           <span>Tasks</span>
           <span id="dbadge-offers" class="px-1.5 py-0.5 rounded-full text-[10px]">0</span>
         </button>
+        <button onclick="switchTab('vip')" id="dtab-vip" class="dtab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0">
+          <i data-lucide="crown" class="w-4 h-4"></i>
+          <span>VIP Influencers</span>
+          <span id="dbadge-vip" class="px-1.5 py-0.5 rounded-full text-[10px]">0</span>
+        </button>
         <button onclick="switchTab('tickets')" id="dtab-tickets" class="dtab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0">
           <i data-lucide="ticket" class="w-4 h-4"></i>
           <span>Tickets</span>
@@ -389,6 +394,24 @@
       <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs">
         <h3 class="text-sm font-extrabold text-slate-900 mb-3">Referral Activity</h3>
         <div id="referral-activity-container" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== DEDICATED SECTION: VIP INFLUENCER TOTAL EDITOR ==================== -->
+    <section id="view-vip" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">VIP Influencers — Total Amount Editor</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">Separate from User Offers</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Edit only the total displayed amount for a VIP influencer link on the creator website without changing user offers or user wallet balances.</p>
+          </div>
+          <span id="vip-tab-count" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">0 VIP links</span>
+        </div>
+
+        <div id="vip-totals-container" class="space-y-3"></div>
       </div>
     </section>
 
@@ -940,6 +963,46 @@
     </div>
   </div>
 
+  <!-- 7. Edit VIP Influencer Total Amount Modal -->
+  <div id="vip-total-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-100 animate-modal">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Edit VIP Total Amount</h3>
+          <p class="text-[11px] text-slate-500" id="vtm-sub">VIP link code</p>
+        </div>
+        <button onclick="closeModal('vip-total-modal')" class="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="saveVipTotalAdjustment(event)" class="p-5 space-y-4">
+        <input type="hidden" id="vtm-code" />
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-xs space-y-1">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Earned from Approved Users:</span>
+            <strong class="text-slate-900" id="vtm-base-earned">₹0</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Current Total Shown on Portal:</span>
+            <strong class="text-indigo-700" id="vtm-current-total">₹0</strong>
+          </div>
+        </div>
+        <div>
+          <label for="vtm-offset-input" class="block text-xs font-bold text-slate-700 mb-1">
+            Total Adjustment (+ / - ₹)
+          </label>
+          <input type="number" step="0.01" id="vtm-offset-input" placeholder="e.g. 50 or -20"
+            class="w-full px-3.5 py-2.5 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500" />
+          <p class="text-[11px] text-slate-400 mt-1">Positive adds to total; negative reduces total (clamped at ₹0 on portal).</p>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('vip-total-modal')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+          <button type="submit" id="vtm-save-btn" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">Save VIP Total</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-box" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
@@ -1361,7 +1424,7 @@
     // ==================== NAVIGATION & RENDER ====================
     function switchTab(tab) {
       currentTab = tab;
-      ['tasks', 'started', 'referrals', 'postbacks', 'withdrawals', 'offers', 'tickets', 'settings', 'logs'].forEach((t) => {
+      ['tasks', 'started', 'referrals', 'vip', 'postbacks', 'withdrawals', 'offers', 'tickets', 'settings', 'logs'].forEach((t) => {
         const view = document.getElementById(`view-${t}`);
         if (view) view.classList.toggle('hidden', t !== tab);
       });
@@ -1405,6 +1468,7 @@
       renderUserAccounts();
       renderReferrals();
       renderInfluencerLinks();
+      renderVipTotalsTab();
       renderPostbackQueue();
       renderWithdrawals();
       renderOffers();
@@ -1437,6 +1501,8 @@
       document.getElementById('dbadge-tasks').textContent = pTasks.length;
       const dbadgeStarted = document.getElementById('dbadge-started');
       if (dbadgeStarted) dbadgeStarted.textContent = state.userTasks.filter((x) => String(x.status || 'started').toLowerCase() === 'started').length;
+      const dbadgeVip = document.getElementById('dbadge-vip');
+      if (dbadgeVip) dbadgeVip.textContent = (state.influencerLinks || []).length;
       const dbadgeRefs = document.getElementById('dbadge-referrals');
       if (dbadgeRefs) dbadgeRefs.textContent = (state.referrals || []).length;
       const mbadgeStarted = document.getElementById('mbadge-started');
@@ -1473,7 +1539,7 @@
     }
 
     function updateNavStyles() {
-      ['tasks', 'started', 'referrals', 'postbacks', 'withdrawals', 'offers', 'tickets', 'settings'].forEach((t) => {
+      ['tasks', 'started', 'referrals', 'vip', 'postbacks', 'withdrawals', 'offers', 'tickets', 'settings'].forEach((t) => {
         const dBtn = document.getElementById(`dtab-${t}`);
         const mBtn = document.getElementById(`mtab-${t}`);
         if (t === currentTab) {
@@ -2667,6 +2733,116 @@
         };
       }
       return { influencerCode: '', influencerUserId: '', influencerCommission: 0 };
+    }
+
+    
+    function getVipLinkApprovedEarned(link) {
+      const code = String(link.code || link.id || '');
+      const offerId = String(link.offerId || '');
+      const infUid = String(link.influencerUserId || '');
+      const claims = (state.influencerPayoutClaims || []).filter(
+        (cl) => String(cl.influencerUserId || '') === infUid &&
+          (String(cl.influencerCode || '') === code || (!cl.influencerCode && String(cl.offerId || '') === offerId))
+      );
+      if (claims.length) {
+        return roundMoney(claims.reduce((s, cl) => s + roundMoney(cl.amount), 0));
+      }
+      const completedCount = (state.userTasks || []).filter(
+        (ut) => String(ut.influencerUserId || '') === infUid &&
+          String(ut.status || '').toLowerCase() === 'completed' &&
+          (String(ut.influencerCode || '') === code || (!ut.influencerCode && String(ut.offerId || '') === offerId))
+      ).length;
+      return roundMoney(completedCount * roundMoney(link.influencerCommission));
+    }
+
+    function renderVipTotalsTab() {
+      const box = document.getElementById('vip-totals-container');
+      const countBadge = document.getElementById('vip-tab-count');
+      if (!box) return;
+      const links = (state.influencerLinks || []).filter((l) => {
+        if (!searchTerm) return true;
+        return (
+          String(l.code || l.id || '').toLowerCase().includes(searchTerm) ||
+          String(l.offerName || '').toLowerCase().includes(searchTerm) ||
+          String(l.influencerName || '').toLowerCase().includes(searchTerm) ||
+          String(l.influencerUserId || '').toLowerCase().includes(searchTerm)
+        );
+      });
+      if (countBadge) countBadge.textContent = `${links.length} VIP link${links.length === 1 ? '' : 's'}`;
+      if (!links.length) {
+        box.innerHTML = emptyCard('No VIP influencer links found.');
+        return;
+      }
+      box.innerHTML = links.map((l) => {
+        const code = String(l.code || l.id || '');
+        const baseEarned = getVipLinkApprovedEarned(l);
+        const offset = roundMoney(l.displayTotalOffset || 0);
+        const shownTotal = Math.max(0, roundMoney(baseEarned + offset));
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs font-extrabold text-slate-900">${escapeHtml(code)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(l.offerName || l.offerId || 'Offer')}</span>
+              </div>
+              <p class="text-xs text-slate-600">
+                Influencer: <strong class="text-slate-900">${escapeHtml(l.influencerName || l.influencerUserId)}</strong>
+                <span class="font-mono text-[11px] text-slate-400">(${escapeHtml(l.influencerUserId || '-')})</span>
+              </p>
+              <p class="text-[11px] text-slate-500">
+                Base Earned: <strong>${formatMoney(baseEarned)}</strong> •
+                Adjustment: <strong class="${offset >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${offset >= 0 ? '+' : ''}${formatMoney(offset)}</strong> •
+                Displayed Total: <strong class="text-indigo-700 text-xs">${formatMoney(shownTotal)}</strong>
+              </p>
+            </div>
+            <button type="button" onclick="openVipTotalModal('${escapeHtml(code)}')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer shrink-0">
+              Edit Total Amount
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openVipTotalModal(code) {
+      const link = (state.influencerLinks || []).find((l) => String(l.code || l.id) === String(code));
+      if (!link) return;
+      const baseEarned = getVipLinkApprovedEarned(link);
+      const offset = roundMoney(link.displayTotalOffset || 0);
+      const shownTotal = Math.max(0, roundMoney(baseEarned + offset));
+      document.getElementById('vtm-code').value = code;
+      document.getElementById('vtm-sub').textContent = `${code} • ${link.influencerName || link.influencerUserId}`;
+      document.getElementById('vtm-base-earned').textContent = formatMoney(baseEarned);
+      document.getElementById('vtm-current-total').textContent = formatMoney(shownTotal);
+      document.getElementById('vtm-offset-input').value = offset || 0;
+      openModal('vip-total-modal');
+    }
+
+    async function saveVipTotalAdjustment(e) {
+      e.preventDefault();
+      const code = document.getElementById('vtm-code').value.trim();
+      const offset = roundMoney(document.getElementById('vtm-offset-input').value);
+      const btn = document.getElementById('vtm-save-btn');
+      if (!code) return;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+      }
+      try {
+        await db.collection('influencerLinks').doc(code).set({
+          displayTotalOffset: offset,
+          updatedAt: FieldValue.serverTimestamp()
+        }, { merge: true });
+        await logAdminAction('UPDATE_VIP_TOTAL', 'influencerLinks', code, `Updated VIP total adjustment for ${code} to ${offset}`);
+        closeModal('vip-total-modal');
+        toast(`Updated VIP total adjustment for ${code}!`, 'success');
+      } catch (err) {
+        toast(`Failed to update VIP total: ${err.message}`, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Save VIP Total';
+        }
+      }
     }
 
     // ==================== REFERRALS / TOP USERS ====================
