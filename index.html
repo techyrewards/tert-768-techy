@@ -33,74 +33,60 @@
     @keyframes profileWithdrawalPulse { 0%, 100% { opacity: 1; } 50% { opacity: .48; } }
     .animate-profile-withdrawal-alert { animation: profileWithdrawalPulse 1.35s ease-in-out infinite; }
   </style>
-
-  <style id="human-ui-refresh">
-    :root {
-      color-scheme: light;
-      --ds-ink: #202938;
-      --ds-muted: #687386;
-      --ds-line: #e5e9ef;
-      --ds-paper: #f6f7f9;
-      --ds-blue: #34557f;
-      --ds-blue-dark: #263f61;
-      --ds-green: #16846b;
-    }
-    html { background: var(--ds-paper); }
-    body { background: var(--ds-paper) !important; color: var(--ds-ink); letter-spacing: -0.012em; }
-    * { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    button, input, textarea, select { font: inherit; }
-    button { -webkit-appearance: none; }
-    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-      outline: 3px solid rgba(52,85,127,.28); outline-offset: 2px;
-    }
-    .glass { background: rgba(255,255,255,.94) !important; backdrop-filter: blur(10px); }
-    .vibe-card {
-      background: #fff !important; border-color: var(--ds-line) !important;
-      box-shadow: 0 2px 10px rgba(27,39,56,.035) !important;
-    }
-    .hl-gradient { background: var(--ds-blue-dark) !important; }
-    .refer-gradient { background: #197b68 !important; }
-    #user-app { background: var(--ds-paper) !important; box-shadow: none !important; }
-    #app-header { border-color: var(--ds-line) !important; }
-    #brand-logo-wrap, #profile-avatar { background: var(--ds-blue-dark) !important; box-shadow: none !important; }
-    #banner-viewport { border-radius: 18px !important; box-shadow: none !important; }
-    #offers-feed > *, #paid-list > *, #referral-history-list > * { border-radius: 16px; }
-    .rounded-3xl { border-radius: 18px !important; }
-    .rounded-2xl { border-radius: 13px !important; }
-    .rounded-xl { border-radius: 10px !important; }
-    .shadow-xl, .shadow-lg, .shadow-md, .shadow-2xl { box-shadow: 0 3px 12px rgba(27,39,56,.07) !important; }
-    .text-violet-600, .text-violet-700, .text-violet-800 { color: var(--ds-blue) !important; }
-    .bg-violet-50, .bg-violet-100, .bg-violet-100\\/80 { background-color: #edf2f8 !important; }
-    .border-violet-200, .border-violet-200\\/80, .border-violet-300 { border-color: #d8e1ec !important; }
-    .text-emerald-600, .text-emerald-700 { color: var(--ds-green) !important; }
-    input, textarea, select {
-      border-color: #dce2e9 !important; background: #fff !important; color: var(--ds-ink) !important;
-    }
-    input::placeholder, textarea::placeholder { color: #929baa !important; }
-    nav.fixed { box-shadow: 0 -4px 18px rgba(27,39,56,.045); }
-    #nav-explore, #nav-profile { min-height: 48px; }
-    .animate-slide-up { animation-duration: .18s; }
-    @media (min-width: 640px) {
-      #user-app { border-left: 1px solid var(--ds-line); border-right: 1px solid var(--ds-line); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-    }
-  </style>
-
 </head>
 <body class="bg-[#F7F6FA] text-stone-900 min-h-screen antialiased">
 
-  <!-- ==================== APP STARTUP ==================== -->
-  <div id="startup-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#f6f7f9] p-6">
-    <div class="text-center">
-      <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#243b63] text-white shadow-lg">
-        <i class="fa-solid fa-tag text-xl"></i>
+  <!-- ==================== WELCOME WALLPAPER & AUTH GATE ==================== -->
+  <div id="tg-gate-screen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-6 text-white"
+       style="background:radial-gradient(circle at 15% 15%,rgba(124,58,237,.45),transparent 42%),radial-gradient(circle at 85% 85%,rgba(16,185,129,.22),transparent 42%),radial-gradient(circle at 50% 0%,rgba(167,139,250,.22),transparent 50%),linear-gradient(160deg,#0c0519 0%,#1d0c42 45%,#090612 100%);">
+    <!-- Ambient Glow Orbs & Grid -->
+    <div aria-hidden="true" class="absolute -top-28 -right-20 w-80 h-80 rounded-full bg-violet-600/20 blur-3xl pointer-events-none"></div>
+    <div aria-hidden="true" class="absolute -bottom-32 -left-24 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+    <div aria-hidden="true" class="absolute inset-0 opacity-20 pointer-events-none" style="background-image:radial-gradient(rgba(255,255,255,0.25) 1px,transparent 1px);background-size:24px 24px;"></div>
+
+    <div class="relative z-10 w-full max-w-xs text-center">
+      <div id="tg-gate-loading" class="rounded-[2rem] border border-white/15 bg-white/[0.06] backdrop-blur-xl px-6 py-8 shadow-2xl shadow-black/60 space-y-6 animate-fade-in">
+        <!-- Central Squircle Logo -->
+        <div class="relative mx-auto w-24 h-24 rounded-3xl flex items-center justify-center shadow-xl shadow-violet-950/70 ring-1 ring-white/25 overflow-hidden"
+             style="background:linear-gradient(145deg,#7c3aed,#4c1d95 65%,#1e0b36);">
+          <div id="gate-logo-wrap" class="w-full h-full flex items-center justify-center">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-12 h-12" aria-hidden="true">
+              <rect x="4" y="6" width="28" height="24" rx="7" stroke="#d1fae5" stroke-width="2.4" fill="rgba(255,255,255,0.08)" />
+              <path d="M9 19H13.5L16.2 13L19.8 23L22.5 17.5H27" stroke="#d1fae5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="27.5" cy="11.5" r="2.2" fill="#34d399" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-2xl font-black tracking-tight text-white">Deal<span class="text-emerald-300">Screen</span></div>
+          <p id="gate-tagline-text" class="text-xs font-medium text-violet-200/80">Curated offers &amp; instant rewards</p>
+        </div>
+
+        <!-- Clean Spinner Loader -->
+        <div class="flex items-center justify-center pt-1">
+          <div id="gate-spinner" class="w-9 h-9 rounded-full border-[3px] border-white/15 border-t-emerald-300 animate-spin"></div>
+        </div>
       </div>
-      <div class="text-xl font-bold tracking-tight text-slate-900">DealScreen</div>
-      <p class="mt-1 text-sm text-slate-500">Getting things ready…</p>
-      <div class="mx-auto mt-5 h-1 w-24 overflow-hidden rounded-full bg-slate-200">
-        <div class="h-full w-1/2 animate-pulse rounded-full bg-[#456b9b]"></div>
+
+      <div id="tg-gate-blocked" class="hidden p-5 rounded-3xl border border-white/15 bg-white/10 backdrop-blur-xl space-y-4 shadow-2xl">
+        <div class="space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-emerald-200 text-[10px] font-black uppercase tracking-wider">
+            <i class="fa-brands fa-telegram"></i> Telegram Mini App
+          </span>
+          <h1 class="text-xl font-black tracking-tight">Open in Telegram</h1>
+          <p id="tg-gate-reason" class="text-xs text-violet-100/85 font-medium leading-relaxed">
+            For your account security, DealScreen only works inside the official Telegram Mini App.
+          </p>
+        </div>
+        <a href="https://t.me/Dealsscreenbot" target="_blank" rel="noopener noreferrer"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-violet-500 to-violet-700 text-white text-sm font-black shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-telegram text-base"></i>
+          <span>Open in Telegram</span>
+        </a>
+        <button onclick="retryTelegramAuth()" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-extrabold transition">
+          <i class="fa-solid fa-rotate-right mr-1.5 text-emerald-300"></i>Retry Verification
+        </button>
       </div>
     </div>
   </div>
@@ -261,9 +247,11 @@
       <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 flex items-center gap-3.5">
         <div class="w-14 h-14 rounded-2xl hl-gradient text-violet-300 flex items-center justify-center text-lg font-black shrink-0 shadow-md shadow-violet-950/20" id="profile-avatar">U</div>
         <div class="min-w-0 flex-1">
-          <div class="text-sm font-black text-zinc-900 truncate" id="profile-name">DealScreen User</div>
-          <div class="text-[11px] font-semibold text-zinc-500 mt-0.5" id="profile-tg-id">Account</div>
-
+          <div class="text-sm font-black text-zinc-900 truncate" id="profile-name">Telegram User</div>
+          <div class="text-[11px] font-semibold text-zinc-500 mt-0.5" id="profile-tg-id">ID: --</div>
+          <div class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold" id="profile-device-badge">
+            <i class="fa-solid fa-shield-halved"></i> Device Verified
+          </div>
         </div>
       </div>
 
@@ -344,7 +332,31 @@
         </button>
       </div>
 
-
+      <!-- One-Device-One-ID Security Card (Auto-collapses on tab leave) -->
+      <div class="vibe-card rounded-3xl p-4 border border-zinc-200/90 space-y-2.5">
+        <button onclick="toggleDeviceProtection()" class="w-full flex items-center justify-between gap-2 text-left">
+          <div class="text-xs font-black text-zinc-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-fingerprint text-violet-600"></i> Device Protection
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-violet-50 text-violet-700 text-[10px] font-extrabold">
+            <span id="device-expand-label">Expand</span>
+            <i id="device-expand-icon" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+          </span>
+        </button>
+        <div id="device-protection-body" class="hidden space-y-2.5 pt-2 border-t border-zinc-100 animate-fade-in">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-zinc-500">Device ID</span>
+            <span class="text-[10px] font-bold text-violet-600" id="device-fp-short">--</span>
+          </div>
+          <p class="text-[11px] text-zinc-500 leading-relaxed">
+            One-Device-One-ID is active. Switching Wi-Fi or mobile data never flags genuine users.
+          </p>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] font-bold text-zinc-600">Warnings: <strong id="device-warn-count" class="text-zinc-900">0 / 3</strong></span>
+            <span class="text-[10px] font-bold text-emerald-600"><i class="fa-solid fa-lock mr-1"></i>Protected</span>
+          </div>
+        </div>
+      </div>
     </main>
 
     <!-- Bottom Navigation (Explore & Profile only; Paid is in Header) -->
@@ -832,7 +844,7 @@
   <!-- ==================== FIREBASE & DEAL-SCREEN APPLICATION SCRIPT ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       doc,
@@ -857,6 +869,7 @@
       measurementId: "G-WS6XQR8FVW"
     };
 
+    const WORKER_URL = "https://dealsscreen.techyrewardstechnical.workers.dev";
     const BOT_LINK = "https://t.me/Dealsscreenbot";
     const LOCAL_PREFS_KEY = "dealscreen_user_prefs_v1";
     const TERMS_FLAG_KEY = "dealscreen_terms_accepted_v2";
@@ -1009,11 +1022,11 @@
 
         "5. Task Completion & Proof Submission\nComplete every required step honestly and within the stated time. Submit clear, genuine, unaltered screenshots and accurate answers where requested. A submission marked Pending is still under review and is not an approval. DealScreen may request additional information where reasonably necessary to verify a claim. Do not submit passwords, OTPs, full payment-card details, or unrelated sensitive information as proof.",
 
-        "6. Review, Rejection & Re-submission\nA task may be rejected if its requirements were not met, proof is missing or unreadable, evidence is edited or duplicated, the partner reports an invalid or reversed conversion, or the activity appears fraudulent. Where available, the rejection reason will be shown in the app. If you believe a decision is incorrect, contact Support with your account ID, task name, submission date, and relevant evidence. Reviews may take time and are not guaranteed to result in approval.",
+        "6. Review, Rejection & Re-submission\nA task may be rejected if its requirements were not met, proof is missing or unreadable, evidence is edited or duplicated, the partner reports an invalid or reversed conversion, or the activity appears fraudulent. Where available, the rejection reason will be shown in the app. If you believe a decision is incorrect, contact Support with your Telegram account details, task name, submission date, and relevant evidence. Reviews may take time and are not guaranteed to result in approval.",
 
         "7. Prohibited Conduct & Fair Use\nYou must not create or use duplicate or fake accounts, impersonate another person, self-refer, manipulate referrals, use bots or scripts, falsify screenshots, exploit bugs, reverse or cancel qualifying transactions to obtain rewards, or interfere with app/partner tracking. Do not use another person's identity or payout details without authorization. We may investigate suspicious activity and restrict affected Paid tasks or accounts where there are reasonable grounds, while providing a route to request a review.",
 
-        "8. Account and Fair-Use Checks\nDealScreen may review account activity and relevant technical signals to protect the service and investigate suspected abuse. These checks can be imperfect. If you believe an account restriction is mistaken, contact Support and request a review.",
+        "8. One-Device-One-Telegram-ID Security\nDealScreen uses a device-verification signature to help enforce its One-Device-One-ID rule. A device may be associated with the first Telegram account used on it. A mismatch may trigger a warning or Paid-task restriction and can sometimes be inaccurate due to shared, reset, or changed devices. Switching between Wi-Fi and mobile data is not, by itself, a violation. If you believe a restriction is mistaken, contact Support for manual review. Do not attempt to bypass device checks.",
 
         "9. Warnings, Restrictions & Account Reviews\nWarnings and restrictions are intended to protect the platform and advertisers from abuse. Reaching the configured warning limit may restrict access to Paid offers pending review; it does not automatically establish that a user committed fraud. We may temporarily hold a disputed reward while checking relevant evidence. We will consider information supplied through Support and correct errors where appropriate.",
 
@@ -1037,11 +1050,11 @@
 
     function getDefaultPrivacyText() {
       return [
-        "1. Who This Policy Covers\nThis Privacy Policy explains how DealScreen handles information when you use the app in a web browser. Third-party advertisers and partner apps may collect information independently under their own privacy policies. Review those policies before participating in an external offer.",
+        "1. Who This Policy Covers\nThis Privacy Policy explains how DealScreen handles information when you use its Telegram Mini App. Third-party advertisers and partner apps may collect information independently under their own privacy policies. Review those policies before participating in an external offer.",
 
-        "2. Account Information\nWhat: A Firebase account identifier and any profile details you choose to provide. Why: To associate your activity, task submissions and withdrawal records with your app account. Never share account credentials, passwords or one-time codes.",
+        "2. Telegram Account Information\nWhat: Telegram user identifier and available display name or username supplied through the Telegram Mini App session. Why: To identify your account, associate task submissions and activity, and maintain account and withdrawal records. Do not share your Telegram login codes or account credentials.",
 
-        "3. Technical Information\nWhat: Basic browser and device information may be processed for app reliability, security and troubleshooting. Why: To help maintain the service and investigate technical issues or suspected misuse.",
+        "3. Device Verification Information\nWhat: A device-verification signature derived from browser, screen, language, platform, time-zone, and related device attributes available to the app. Why: To help enforce One-Device-One-Telegram-ID and detect suspected duplicate-account abuse. The app's stated device check is not based on changes between Wi-Fi and mobile data. Device signatures may be imperfect and can sometimes match shared or changed devices.",
 
         "4. Offer Activity & Preferences\nWhat: Offer identifiers and activity such as viewed, liked, or started offers and related tags/preferences used by the app. Why: To operate the offer feed, remember preferences, and help display relevant offers. Some preferences may be stored locally in your browser or device.",
 
@@ -1092,7 +1105,7 @@
       uid: "",
       boundUid: savedPrefs.boundUid || "",
       deviceFp: deviceFp,
-      currentUser: { id: "", tgId: "", name: "DealScreen User", username: "" },
+      currentUser: { id: "", tgId: "", name: "Telegram User", username: "" },
       pendingSharedOfferId: "",
       userProfile: {
         wallet: 0,
@@ -1178,47 +1191,199 @@
 
     let unsubscribers = [];
 
-    // ==================== BROWSER SESSION ====================
-    // Firebase anonymous auth lets the app run in a normal browser.
-    // Enable Anonymous sign-in in Firebase Authentication before deployment.
-    async function startAppSession() {
-      const startup = $("startup-screen");
-      try {
-        const credential = await signInAnonymously(auth);
-        const user = credential.user;
+    // ==================== TELEGRAM-ONLY AUTH GATE ====================
+    function showGateBlocked(reason) {
+      const loading = $("tg-gate-loading");
+      const blocked = $("tg-gate-blocked");
+      const reasonEl = $("tg-gate-reason");
+      if (loading) loading.classList.add("hidden");
+      if (blocked) blocked.classList.remove("hidden");
+      if (reasonEl && reason) reasonEl.textContent = reason;
+    }
 
-        state.uid = user.uid;
+    function showGateLoading() {
+      const loading = $("tg-gate-loading");
+      const blocked = $("tg-gate-blocked");
+      if (blocked) blocked.classList.add("hidden");
+      if (loading) loading.classList.remove("hidden");
+    }
+
+    function waitForTelegramInitData() {
+      return new Promise((resolve) => {
+        let elapsed = 0;
+        const interval = 150;
+        const maxWait = 1500;
+
+        function check() {
+          const tg = window.Telegram && window.Telegram.WebApp;
+          if (tg) {
+            try {
+              tg.ready();
+              tg.expand();
+            } catch (e) {}
+            if (tg.initData && String(tg.initData).trim().length > 0) {
+              resolve(String(tg.initData).trim());
+              return;
+            }
+          }
+          elapsed += interval;
+          if (elapsed >= maxWait) {
+            resolve("");
+          } else {
+            setTimeout(check, interval);
+          }
+        }
+        check();
+      });
+    }
+
+    async function authenticateTelegramSession() {
+      showGateLoading();
+      const initData = await waitForTelegramInitData();
+
+      if (!initData) {
+        showGateBlocked("This mini app can only be opened inside Telegram (@Dealsscreenbot). Tap below to launch it in Telegram.");
+        return;
+      }
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ initData })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data || !data.ok || !data.token || !data.user) {
+          showGateBlocked((data && data.error) || "Could not verify your Telegram session. Please reopen from @Dealsscreenbot.");
+          return;
+        }
+
+        const cred = await signInWithCustomToken(auth, data.token);
+        const uid = cred.user.uid;
+        const tgId = String(data.user.tgId || uid.replace(/^tg_/, ""));
+
+        state.uid = uid;
         state.currentUser = {
-          uid: user.uid,
-          id: user.uid,
-          tgId: "",
-          name: "DealScreen User",
-          username: ""
+          uid: uid,
+          id: "TG_" + tgId,
+          tgId: tgId,
+          name: data.user.name || "Telegram User",
+          username: data.user.username || ""
         };
+
+        // Strict one-device-one-Telegram-account binding is checked server-side
+        // in Firestore before any user document or app session is opened.
+        const deviceAllowed = await enforceDeviceBinding();
+        if (!deviceAllowed) return;
 
         await ensureUserDocument();
         startFirestoreListeners();
 
-        if (startup) startup.classList.add("hidden");
+        const gate = $("tg-gate-screen");
         const appShell = $("user-app");
+        if (gate) gate.classList.add("hidden");
         if (appShell) appShell.classList.remove("hidden");
 
         switchTab("explore");
         showOnboardingTermsIfNeeded();
       } catch (err) {
-        console.error("Could not start DealScreen:", err);
-        if (startup) {
-          startup.innerHTML = `
-            <div class="max-w-xs text-center">
-              <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-              </div>
-              <h2 class="font-semibold text-slate-900">Couldn’t open DealScreen</h2>
-              <p class="mt-2 text-sm leading-relaxed text-slate-500">Please check your connection and try again. If the problem continues, contact support.</p>
-              <button onclick="location.reload()" class="mt-4 rounded-xl bg-[#243b63] px-4 py-2.5 text-sm font-semibold text-white">Try again</button>
-            </div>`;
-        }
+        showGateBlocked("Connection issue while verifying Telegram login. Check your network and tap Retry.");
       }
+    }
+
+    window.retryTelegramAuth = function () {
+      authenticateTelegramSession();
+    };
+
+    // ==================== STRICT ONE-DEVICE-ONE-TELEGRAM-ID CHECK ====================
+    // The first Telegram UID bound to a device fingerprint remains the owner.
+    // A different Telegram UID is blocked before user data or the app shell loads.
+    async function enforceDeviceBinding() {
+      if (!state.uid || !state.deviceFp) return false;
+      const bindingRef = doc(db, "deviceBindings", state.deviceFp);
+      let allowed = false;
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const bindingSnap = await tx.get(bindingRef);
+          const now = Date.now();
+
+          if (!bindingSnap.exists()) {
+            // Preserve the original UID already saved by the previous app version,
+            // so the first returning account remains the device owner after upgrade.
+            const originalBoundUid = String(state.boundUid || "");
+            const ownerUid = originalBoundUid || state.uid;
+            tx.set(bindingRef, {
+              deviceId: state.deviceFp,
+              ownerUid,
+              ownerTgId: ownerUid === state.uid ? state.currentUser.tgId : "",
+              createdAtMs: now,
+              lastSeenAtMs: now,
+              attemptCount: 0
+            });
+            allowed = ownerUid === state.uid;
+            return;
+          }
+
+          const binding = bindingSnap.data() || {};
+          if (String(binding.ownerUid || "") === String(state.uid)) {
+            tx.update(bindingRef, { lastSeenAtMs: now });
+            allowed = true;
+            return;
+          }
+
+          // Never change the original owner. The attempted account is logged separately below.
+          allowed = false;
+        });
+      } catch (err) {
+        console.error("Device binding verification failed:", err);
+        showGateBlocked("We couldn't verify this device's account binding. Please retry or contact Support. Access is paused for security.");
+        return false;
+      }
+
+      if (!allowed) {
+        const ownerUid = state.boundUid || "";
+        try {
+          if (ownerUid) {
+            await runTransaction(db, async (tx) => {
+              const ownerRef = doc(db, "users", ownerUid);
+              const ownerSnap = await tx.get(ownerRef);
+              if (ownerSnap.exists()) {
+                const curWarn = Number(ownerSnap.data().warnings) || 0;
+                tx.update(ownerRef, { warnings: Math.min(3, curWarn + 1) });
+              }
+            });
+          }
+        } catch (wErr) {
+          console.warn("Could not increment owner warning:", wErr);
+        }
+        const bModal = $("bypass-modal");
+        const bTitle = $("bypass-title");
+        const bMsg = $("bypass-msg");
+        if (bTitle) bTitle.textContent = "Security Warning — Same Device Detected";
+        if (bMsg) bMsg.textContent = "Another account was tried on this device. This account is blocked from accessing DealScreen, and 1 warning has been added to the original account.";
+        const okBtn = bModal ? bModal.querySelector("button") : null;
+        if (okBtn) okBtn.textContent = "Okay";
+        if (bModal) bModal.classList.remove("hidden");
+        try {
+          await addDoc(collection(db, "deviceSecurityLogs"), {
+            deviceId: state.deviceFp,
+            attemptUid: state.uid,
+            attemptTgId: state.currentUser.tgId,
+            attemptedAtMs: Date.now(),
+            reason: "different_telegram_account_on_bound_device"
+          });
+        } catch (logErr) {
+          console.warn("Device security attempt log could not be saved:", logErr);
+        }
+        showGateBlocked("This device is already linked to a different Telegram account. Creating or switching to another Telegram account on the same device is not allowed. Please continue with the original Telegram account or contact Support if you believe this is a mistake.");
+        return false;
+      }
+
+      state.boundUid = state.uid;
+      saveLocalPrefs();
+      return true;
     }
 
     // Telegram Mini App start parameters: ref_<uid> or task_<taskId>_ref_<uid>.
@@ -1262,7 +1427,7 @@
           blocked: false,
           blockReason: "",
           topInterests: [],
-          activity: ["Joined DealScreen"]
+          activity: ["Joined DealScreen Mini App"]
         };
         await setDoc(userRef, newDoc);
         state.userProfile = { ...state.userProfile, ...newDoc };
@@ -1298,7 +1463,7 @@
           await setDoc(doc(db, "referrals", state.uid), {
             referredUid: state.uid,
             referrerUid,
-            referredName: state.currentUser.name || "DealScreen User",
+            referredName: state.currentUser.name || "Telegram User",
             status: "pending",
             rewardAmount: 50,
             source: parsedStart.offerId ? "task_share" : "referral_link",
@@ -3795,8 +3960,8 @@ if (triggerBtn) {
       const fpEl = $("device-fp-short");
       const warnEl = $("device-warn-count");
 
-      if (nameEl) nameEl.textContent = state.currentUser.name || "DealScreen User";
-      if (idEl) idEl.textContent = "Account · " + String(state.currentUser.id || "").slice(0, 8);
+      if (nameEl) nameEl.textContent = state.currentUser.name || "Telegram User";
+      if (idEl) idEl.textContent = "ID: " + (state.currentUser.id || "--");
       if (avatarEl) avatarEl.textContent = (state.currentUser.name || "U").charAt(0).toUpperCase();
       if (fpEl) fpEl.textContent = state.deviceFp;
       if (warnEl) warnEl.textContent = (state.userProfile.warnings || 0) + " / 3";
@@ -3807,7 +3972,7 @@ if (triggerBtn) {
           badgeEl.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Paid Offers Restricted';
         } else {
           badgeEl.className = "mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700";
-          badgeEl.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Account Active';
+          badgeEl.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Device Verified';
         }
       }
 
@@ -4063,7 +4228,7 @@ if (triggerBtn) {
         "2. No Guaranteed Income or Automatic Reward\nDealScreen is not a job, salary, or guaranteed-income service. Rewards are conditional and apply only when task rules and verification/partner approval are met.",
         "3. Third-Party Offers & Partner Rules\nOffers may be operated by third-party advertisers or networks with their own eligibility, tracking, and terms. Always check live details before starting.",
         "4. Honest Proof Submission\nSubmit clear, genuine, unaltered screenshots and accurate details where requested. Fake, edited, or duplicate proofs may be rejected.",
-        "5. Account Integrity\nUse one genuine account and provide accurate information. Duplicate accounts, impersonation and manipulated activity are not allowed. If an account is restricted by mistake, contact Support for a review.",
+        "5. One-Device-One-Telegram-ID Rule\nEach device is linked to the first Telegram account used on it to prevent multi-account abuse. Switching between Wi-Fi and mobile data is not flagged on its own.",
         "6. Prohibited Conduct & Fair Use\nDuplicate accounts, self-referrals, bots, scripts, bug exploitation, or manipulated activity are not allowed and may result in task or account restrictions.",
         "7. Withdrawals & Payout Details\nOnly approved and available balances may be requested for withdrawal within shown limits and methods. Double-check your UPI ID or delivery email before submitting.",
         "8. Eligibility, KYC & Compliance\nYou are responsible for meeting eligibility rules, applicable laws, and any 18+ or KYC requirements required on a partner's own platform.",
@@ -4126,9 +4291,9 @@ if (triggerBtn) {
     } catch (e) {}
 
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", startAppSession);
+      document.addEventListener("DOMContentLoaded", authenticateTelegramSession);
     } else {
-      startAppSession();
+      authenticateTelegramSession();
     }
   </script>
   <button id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top" class="hidden fixed right-4 bottom-24 z-40 w-10 h-10 rounded-full bg-blue-900 text-white shadow-lg items-center justify-center"><i class="fa-solid fa-arrow-up text-sm"></i></button>
